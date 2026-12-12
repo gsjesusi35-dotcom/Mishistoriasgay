@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis Historias</title>
+<style>
+:root{--bg:#f6f6f7;--card:#fff;--text:#1d1d1f;--muted:#6b6b73;--line:#e4e4e8;--brand:#ff6122;--brand-d:#e04e14;--read-size:19px}
+[data-theme=dark]{--bg:#121214;--card:#1c1c20;--text:#ececf0;--muted:#9a9aa5;--line:#2b2b31}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{font-weight:800;font-size:20px;color:var(--brand);flex:1;cursor:pointer}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--line)}
+.btn.liked{background:#e11d48}
+.btn.danger{background:#dc2626}
+.btn.sm{padding:6px 12px;font-size:13px}
+.icon{background:none;border:0;font-size:18px;cursor:pointer;color:var(--text);padding:6px}
+.user{font-size:13px;display:flex;align-items:center;gap:8px}
+.user img{width:28px;height:28px;border-radius:50%}
+.badge{background:var(--brand);color:#fff;border-radius:6px;font-size:11px;padding:2px 6px;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:16px 16px 80px}
+.loading,.empty{text-align:center;color:var(--muted);padding:60px 0}
+.hero h1{margin:8px 0 4px;font-size:26px}
+.hero p{margin:0 0 14px;color:var(--muted)}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+textarea{resize:vertical}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.card{cursor:pointer}
+.cover{aspect-ratio:2/3;border-radius:10px;background:linear-gradient(135deg,#ff6122,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;font-weight:800;overflow:hidden;box-shadow:0 2px 8px #0002}
+.cover img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:14px;margin:8px 0 0;line-height:1.25}
+.card small{color:var(--muted)}
+.story-head{display:flex;gap:16px;flex-wrap:wrap}
+.story-head .cover{width:150px;flex:none}
+.story-head .info{flex:1;min-width:220px}
+.story-head h1{margin:0 0 4px;font-size:24px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.desc{white-space:pre-wrap;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin-top:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ch:last-child{border:0}
+.ch small{color:var(--muted)}
+.reader{max-width:680px;margin:0 auto}
+.reader h1{font-size:26px;margin:10px 0 2px}
+.reader .back{color:var(--brand);font-size:14px;cursor:pointer}
+.content{font-family:Georgia,'Times New Roman',serif;font-size:var(--read-size);line-height:1.8;margin:20px 0}
+.content p{margin:0 0 1em}
+.tools{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:20px 0}
+.cmt{padding:12px 0;border-bottom:1px solid var(--line)}
+.cmt:last-child{border:0}
+.cmt b{font-size:14px}.cmt small{color:var(--muted);margin-left:6px}
+.cmt p{margin:4px 0;white-space:pre-wrap;word-break:break-word}
+.cmt button{background:none;border:0;color:#dc2626;font-size:12px;cursor:pointer;padding:0}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow:auto;z-index:50;padding:20px 12px}
+#modal.open{display:flex}
+.box{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:560px}
+.box h2{margin:0 0 6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+#toast.show{opacity:1}
+header{flex-wrap:wrap}
+@media(max-width:480px){.user .nm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="location.hash='#/'">📖 Mis Historias</div>
+  <button class="icon" id="themeBtn" title="Modo oscuro">🌙</button>
+  <div id="authArea"></div>
+</header>
+<main id="app"></main>
+<footer id="foot" style="text-align:center;padding:0 16px 28px;font-size:12px;color:var(--muted)"></footer>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut,signInAnonymously,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,setDoc,deleteDoc,query,orderBy,serverTimestamp,getCountFromServer,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ====== CONFIGURA ESTO ====== */
+const CONFIG={apiKey:"AIzaSyBunBQGHP0Do7KvSq1oOqe1oE8hI2zfxHQ",authDomain:"mishistoriasgay.firebaseapp.com",projectId:"mishistoriasgay",storageBucket:"mishistoriasgay.firebasestorage.app",messagingSenderId:"344136620400",appId:"1:344136620400:web:bfba65d4c6dce9c24a17b5"};
+const PAYPAL_URL="https://www.paypal.com/ncp/payment/4RMAJ3ZFZEJLU"; // enlace de pago
+const ADMIN_EMAIL="redvibegaypublicidad@gmail.com"; // el único correo que puede publicar
+/* ============================ */
+
+const app_=initializeApp(CONFIG),auth=getAuth(app_),db=getFirestore(app_);
+const $=s=>document.querySelector(s),appEl=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>t&&t.toDate?t.toDate().toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'';
+let user=null,isAdmin=false,isSub=false,rid=0,ready=false,allStories=[],genre='Todos';
+
+/* ---------- utilidades ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function openModal(h){const m=$('#modal');m.innerHTML=`<div class="box">${h}</div>`;m.classList.add('open')}
+window.closeModal=()=>{$('#modal').classList.remove('open');$('#modal').innerHTML=''};
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function setTheme(t){document.documentElement.dataset.theme=t;$('#themeBtn').textContent=t==='dark'?'☀️':'🌙';store('theme',t)}
+setTheme(store('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const cnt=async(...p)=>(await getCountFromServer(collection(db,...p))).data().count;
+async function delAll(...p){const s=await getDocs(collection(db,...p));await Promise.all(s.docs.map(d=>deleteDoc(d.ref)))}
+function coverHtml(s){return `<div class="cover">${s.cover?`<img src="${esc(s.cover)}" alt="">`:esc((s.title||'?')[0].toUpperCase())}</div>`}
+function needLogin(){if(user)return false;toast('No se pudo iniciar la sesión de invitado. Recarga la página.');return true}
+
+/* ---------- autenticación ---------- */
+const isGuest=()=>!user||user.isAnonymous;
+let pendingN=0;
+function renderAuth(){
+  const ft=$('#foot');if(ft)ft.innerHTML=isGuest()?'<a href="#" onclick="authModal();return false">Acceso administrador</a>':'';
+  $('#authArea').innerHTML=isGuest()
+   ?`<button class="btn sm" onclick="subscribeModal()">Suscribirse</button>`
+   :`<div class="user">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="">`:''}<span class="nm">${esc(user.displayName||(user.email||'').split('@')[0])}</span>${isAdmin?`<span class="badge">ADMIN</span><button class="btn ghost sm" onclick="subsModal()">Suscriptores${pendingN?' ('+pendingN+')':''}</button>`:(isSub?'<span class="badge">SUSCRIPTOR</span>':'<button class="btn sm" onclick="subscribeModal()">Suscribirse</button>')}<button class="btn ghost sm" onclick="doLogout()">Salir</button></div>`;
+}
+window.authModal=()=>openModal(`<h2>Acceso de administrador</h2><p style="color:var(--muted);margin-top:0">Solo para quien publica. Los lectores no necesitan cuenta.</p>
+ <button class="btn" style="width:100%" onclick="googleLogin()">Continuar con Google</button>
+ <label>Correo</label><input id="em" type="email"><label>Contraseña</label><input id="pw" type="password">
+ <div class="row"><button class="btn" onclick="emailLogin()">Entrar</button><button class="btn ghost" onclick="closeModal()">Cerrar</button></div>`);
+const authErr=e=>toast(({'auth/invalid-credential':'Correo o contraseña incorrectos','auth/invalid-email':'Correo inválido','auth/admin-restricted-operation':'Activa el acceso anónimo en Firebase Authentication','auth/operation-not-allowed':'Activa el acceso anónimo en Firebase Authentication'})[e.code]||e.message);
+window.googleLogin=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());location.reload()}catch(e){authErr(e)}};
+window.emailLogin=async()=>{try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);location.reload()}catch(e){authErr(e)}};
+window.doLogout=async()=>{await signOut(auth);location.reload()};
+/* ---------- anuncios y suscripción ---------- */
+const AD_SRC="https://ahuramazda.org/1/751cc6719707a0db6b16adcec67f3e2e";
+let adsLoaded=false;
+function loadAds(){
+  if(adsLoaded||isAdmin||isSub)return;
+  adsLoaded=true;
+  const sc=document.createElement('script');
+  sc.src=AD_SRC;sc.setAttribute('data-cfasync','false');
+  // Modo prueba: abre la página con ?debug=1 al final del enlace para ver si el script cargó
+  const dbg=new URLSearchParams(location.search).has('debug');
+  if(dbg){
+    toast('Cargando script de anuncios…');
+    sc.onload=()=>toast('✅ Script de anuncios cargado');
+    sc.onerror=()=>toast('❌ Script bloqueado o no responde');
+  }
+  document.body.appendChild(sc);
+}
+async function checkSub(u){
+  if(u.isAnonymous||!u.email||!u.emailVerified)return false;
+  try{
+    const d=await getDoc(doc(db,'subscribers',u.email.toLowerCase()));
+    if(!d.exists())return false;
+    const e=d.data().expires;
+    return !e||e>Date.now();
+  }catch(e){return false}
+}
+function finishAuth(){renderAuth();loadAds();ready=true;route();if(isAdmin)cnt('subRequests').then(n=>{pendingN=n;renderAuth()}).catch(()=>{})}
+onAuthStateChanged(auth,async u=>{
+  if(!u){try{await signInAnonymously(auth)}catch(e){authErr(e);user=null;isAdmin=false;isSub=false;finishAuth()}return}
+  user=u;
+  isAdmin=!u.isAnonymous&&u.email===ADMIN_EMAIL&&u.emailVerified;
+  isSub=isAdmin?false:await checkSub(u);
+  finishAuth();
+});
+
+/* ---------- router ---------- */
+async function route(){
+  if(!ready)return;
+  const h=location.hash.replace(/^#\/?/,'').split('/'),my=++rid;
+  appEl.innerHTML='<div class="loading">Cargando…</div>';
+  try{
+    if(h[0]==='story'&&h[1]&&h[2]==='chapter'&&h[3])await viewChapter(h[1],h[3],my);
+    else if(h[0]==='story'&&h[1])await viewStory(h[1],my);
+    else await viewHome(my);
+  }catch(e){console.error(e);if(my===rid)appEl.innerHTML=`<div class="empty">Ocurrió un error: ${esc(e.message)}</div>`}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- inicio ---------- */
+async function viewHome(my){
+  const s=await getDocs(query(collection(db,'stories'),orderBy('createdAt','desc')));
+  if(my!==rid)return;
+  allStories=s.docs.map(d=>({id:d.id,...d.data()}));
+  appEl.innerHTML=`<div class="hero"><h1>Descubre historias</h1><p>Lee, comenta y comparte tus capítulos favoritos.</p></div>
+   ${isAdmin?'<div class="row"><button class="btn" onclick="storyForm()">+ Nueva historia / libro</button></div>':''}
+   <input id="q" placeholder="Buscar por título o autor…" oninput="drawGrid()">
+   <div class="chips" id="chips"></div><div id="grid"></div>`;
+  drawGrid();
+}
+window.setGenre=g=>{genre=g;drawGrid()};
+window.drawGrid=()=>{
+  const q=($('#q')?.value||'').toLowerCase();
+  const gs=['Todos',...new Set(allStories.map(s=>s.genre).filter(Boolean))];
+  $('#chips').innerHTML=gs.map(g=>`<span class="chip ${g===genre?'on':''}" onclick="setGenre('${esc(g)}')">${esc(g)}</span>`).join('');
+  const l=allStories.filter(s=>(genre==='Todos'||s.genre===genre)&&((s.title||'')+(s.author||'')).toLowerCase().includes(q));
+  $('#grid').innerHTML=l.length?`<div class="grid">${l.map(s=>`<div class="card" onclick="location.hash='#/story/${s.id}'">${coverHtml(s)}<h3>${esc(s.title)}</h3><small>${esc(s.author||'')}</small></div>`).join('')}</div>`
+   :'<div class="empty">Aún no hay historias.</div>';
+};
+
+/* ---------- historia ---------- */
+async function viewStory(id,my){
+  const sd=await getDoc(doc(db,'stories',id));
+  if(!sd.exists()){if(my===rid)appEl.innerHTML='<div class="empty">Historia no encontrada.</div>';return}
+  const s={id,...sd.data()};
+  const [cs,lc,mine]=await Promise.all([getDocs(query(collection(db,'stories',id,'chapters'),orderBy('order'))),cnt('stories',id,'likes'),user?getDoc(doc(db,'stories',id,'likes',user.uid)):null]);
+  if(my!==rid)return;
+  const chs=cs.docs.map(d=>({id:d.id,...d.data()}));
+  appEl.innerHTML=`<div class="story-head">${coverHtml(s)}<div class="info"><h1>${esc(s.title)}</h1><div style="color:var(--muted)">por ${esc(s.author||'—')}${s.genre?' · '+esc(s.genre):''}</div>
+   <div class="row">
+    ${chs.length?`<button class="btn" onclick="location.hash='#/story/${id}/chapter/${chs[0].id}'">Empezar a leer</button>`:''}
+    <button class="btn ghost ${mine?.exists()?'liked':''}" id="likeBtn" data-n="${lc}" data-on="${mine?.exists()?1:0}" onclick="toggleLike('${id}')">${mine?.exists()?'❤️':'🤍'} ${lc}</button>
+    <button class="btn ghost" onclick="share('${esc(s.title).replace(/'/g,'')}')">Compartir</button></div>
+   <div class="desc">${esc(s.description||'')}</div>
+   ${isAdmin?`<div class="row"><button class="btn ghost sm" onclick="storyForm('${id}')">Editar</button><button class="btn ghost sm" onclick="chapterForm('${id}')">+ Capítulo</button><button class="btn danger sm" onclick="delStory('${id}')">Eliminar</button></div>`:''}
+   </div></div>
+   <div class="panel"><h3>${chs.length} capítulo${chs.length===1?'':'s'}</h3>
+   ${chs.map((c,i)=>`<div class="ch" onclick="location.hash='#/story/${id}/chapter/${c.id}'"><div>${i+1}. ${esc(c.title)}<br><small>${fmt(c.createdAt)}</small></div>
+     ${isAdmin?`<div onclick="event.stopPropagation()"><button class="btn ghost sm" onclick="chapterForm('${id}','${c.id}')">Editar</button> <button class="btn danger sm" onclick="delChapter('${id}','${c.id}')">×</button></div>`:'›'}</div>`).join('')||'<div class="empty">Sin capítulos todavía.</div>'}</div>`;
+}
+
+/* ---------- lector ---------- */
+async function viewChapter(sid,cid,my){
+  const [sd,cs]=await Promise.all([getDoc(doc(db,'stories',sid)),getDocs(query(collection(db,'stories',sid,'chapters'),orderBy('order')))]);
+  if(my!==rid)return;
+  const chs=cs.docs.map(d=>({id:d.id,...d.data()})),i=chs.findIndex(c=>c.id===cid);
+  if(!sd.exists()||i<0){appEl.innerHTML='<div class="empty">Capítulo no encontrado.</div>';return}
+  const c=chs[i],s=sd.data(),base=['stories',sid,'chapters',cid];
+  const [lc,mine]=await Promise.all([cnt(...base,'likes'),user?getDoc(doc(db,...base,'likes',user.uid)):null]);
+  if(my!==rid)return;
+  const paras=esc(c.content).split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join('');
+  const prev=chs[i-1],next=chs[i+1];
+  const navBtns=`<div class="nav">${prev?`<button class="btn ghost" onclick="location.hash='#/story/${sid}/chapter/${prev.id}'">← Anterior</button>`:'<span></span>'}${next?`<button class="btn" onclick="location.hash='#/story/${sid}/chapter/${next.id}'">Siguiente →</button>`:'<span></span>'}</div>`;
+  appEl.innerHTML=`<div class="reader"><a class="back" href="#/story/${sid}">← ${esc(s.title)}</a>
+   <h1>${esc(c.title)}</h1><div class="tools">Capítulo ${i+1} de ${chs.length} · Texto: <button class="icon" onclick="fontSize(-1)">A−</button><button class="icon" onclick="fontSize(1)">A+</button></div>
+   <div class="content">${paras}</div>
+   <div class="row"><button class="btn ghost ${mine?.exists()?'liked':''}" id="likeBtn" data-n="${lc}" data-on="${mine?.exists()?1:0}" onclick="toggleLike('${sid}','${cid}')">${mine?.exists()?'❤️':'🤍'} ${lc}</button>
+    <button class="btn ghost" onclick="share('${esc(s.title+' - '+c.title).replace(/'/g,'')}')">Compartir</button></div>
+   ${navBtns}
+   <div class="panel"><h3>Comentarios</h3>
+    ${isGuest()?`<input id="cname" maxlength="40" placeholder="Tu nombre (opcional)" value="${esc(store('gname')||'')}" style="margin-bottom:8px">`:''}
+    <textarea id="ctext" rows="3" maxlength="1000" placeholder="Escribe un comentario…"></textarea>
+    <div class="row"><button class="btn" onclick="postComment('${sid}','${cid}')">Comentar</button></div>
+    <div id="comments"><div class="loading">…</div></div></div></div>`;
+  applyFont();loadComments(sid,cid);
+}
+function applyFont(){const n=parseInt(store('fs'))||19;document.documentElement.style.setProperty('--read-size',n+'px')}
+window.fontSize=d=>{const n=Math.min(30,Math.max(14,(parseInt(store('fs'))||19)+d*2));store('fs',n);applyFont()};
+
+/* ---------- likes y compartir ---------- */
+window.toggleLike=async(sid,cid)=>{
+  if(needLogin())return;
+  const b=$('#likeBtn'),on=b.dataset.on==='1',base=cid?['stories',sid,'chapters',cid]:['stories',sid],ref=doc(db,...base,'likes',user.uid);
+  const n=+b.dataset.n+(on?-1:1);
+  b.dataset.on=on?0:1;b.dataset.n=n;b.classList.toggle('liked',!on);b.textContent=`${on?'🤍':'❤️'} ${n}`;
+  try{on?await deleteDoc(ref):await setDoc(ref,{uid:user.uid,at:serverTimestamp()})}catch(e){toast('No se pudo guardar el like');route()}
+};
+window.share=async t=>{
+  const url=location.href;
+  try{if(navigator.share){await navigator.share({title:t,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch(e){prompt('Copia el enlace:',url)}
+};
+
+/* ---------- comentarios ---------- */
+async function loadComments(sid,cid){
+  const s=await getDocs(query(collection(db,'stories',sid,'chapters',cid,'comments'),orderBy('createdAt','desc')));
+  const box=$('#comments');if(!box)return;
+  box.innerHTML=s.docs.map(d=>{const c=d.data();return `<div class="cmt"><b>${esc(c.name)}</b><small>${fmt(c.createdAt)}</small><p>${esc(c.text)}</p>${user&&(isAdmin||c.uid===user.uid)?`<button onclick="delComment('${sid}','${cid}','${d.id}')">Eliminar</button>`:''}</div>`}).join('')||'<div class="empty" style="padding:20px 0">Sé el primero en comentar.</div>';
+}
+window.postComment=async(sid,cid)=>{
+  if(needLogin())return;
+  const t=$('#ctext').value.trim();if(!t)return;
+  let name=user.displayName||(user.email||'').split('@')[0];
+  if(isGuest()){name=($('#cname')?.value||'').trim().slice(0,40)||'Invitado';store('gname',name)}
+  try{await addDoc(collection(db,'stories',sid,'chapters',cid,'comments'),{uid:user.uid,name,text:t.slice(0,1000),createdAt:serverTimestamp()});$('#ctext').value='';loadComments(sid,cid)}catch(e){toast('No se pudo comentar: '+e.message)}
+};
+window.delComment=async(sid,cid,id)=>{if(!confirm('¿Eliminar comentario?'))return;await deleteDoc(doc(db,'stories',sid,'chapters',cid,'comments',id));loadComments(sid,cid)};
+
+/* ---------- administración ---------- */
+let coverData='';
+function resizeCover(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const W=360,H=540,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/i.width,H/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+window.storyForm=async id=>{
+  if(!isAdmin)return;
+  let s={};coverData='';
+  if(id){const d=await getDoc(doc(db,'stories',id));s=d.data();coverData=s.cover||''}
+  openModal(`<h2>${id?'Editar':'Nueva'} historia</h2>
+   <label>Título</label><input id="f_t" value="${esc(s.title||'')}">
+   <label>Autor</label><input id="f_a" value="${esc(s.author||'')}">
+   <label>Género</label><input id="f_g" value="${esc(s.genre||'')}" placeholder="Romance, Misterio, Fantasía…">
+   <label>Descripción</label><textarea id="f_d" rows="5">${esc(s.description||'')}</textarea>
+   <label>Portada (imagen)</label><input id="f_c" type="file" accept="image/*">
+   <div class="row"><button class="btn" onclick="saveStory('${id||''}')">Guardar</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+  $('#f_c').onchange=async e=>{if(e.target.files[0])try{coverData=await resizeCover(e.target.files[0]);toast('Portada lista')}catch(x){toast('Imagen no válida')}};
+};
+window.saveStory=async id=>{
+  const t=$('#f_t').value.trim();if(!t)return toast('Falta el título');
+  const data={title:t,author:$('#f_a').value.trim(),genre:$('#f_g').value.trim(),description:$('#f_d').value.trim(),cover:coverData};
+  try{
+    if(id)await setDoc(doc(db,'stories',id),data,{merge:true});
+    else{const r=await addDoc(collection(db,'stories'),{...data,createdAt:serverTimestamp()});id=r.id}
+    closeModal();toast('Guardado');location.hash='#/story/'+id;route();
+  }catch(e){toast('Error: '+e.message)}
+};
+window.delStory=async id=>{
+  if(!confirm('¿Eliminar esta historia y todos sus capítulos?'))return;
+  const cs=await getDocs(collection(db,'stories',id,'chapters'));
+  for(const c of cs.docs){await delAll('stories',id,'chapters',c.id,'comments');await delAll('stories',id,'chapters',c.id,'likes');await deleteDoc(c.ref)}
+  await delAll('stories',id,'likes');await deleteDoc(doc(db,'stories',id));
+  toast('Eliminada');location.hash='#/';
+};
+window.chapterForm=async(sid,cid)=>{
+  if(!isAdmin)return;
+  let c={};
+  if(cid)c=(await getDoc(doc(db,'stories',sid,'chapters',cid))).data();
+  openModal(`<h2>${cid?'Editar':'Nuevo'} capítulo</h2>
+   <label>Título del capítulo</label><input id="c_t" value="${esc(c.title||'')}">
+   <label>Texto (separa párrafos con Enter)</label><textarea id="c_x" rows="16">${esc(c.content||'')}</textarea>
+   <div class="row"><button class="btn" onclick="saveChapter('${sid}','${cid||''}',${c.order||0})">Guardar</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+};
+window.saveChapter=async(sid,cid,order)=>{
+  const t=$('#c_t').value.trim(),x=$('#c_x').value;if(!t||!x.trim())return toast('Completa título y texto');
+  try{
+    if(cid)await setDoc(doc(db,'stories',sid,'chapters',cid),{title:t,content:x},{merge:true});
+    else{const n=await cnt('stories',sid,'chapters');await addDoc(collection(db,'stories',sid,'chapters'),{title:t,content:x,order:n+1,createdAt:serverTimestamp()})}
+    closeModal();toast('Capítulo guardado');route();
+  }catch(e){toast('Error: '+e.message)}
+};
+window.delChapter=async(sid,cid)=>{
+  if(!confirm('¿Eliminar capítulo?'))return;
+  await delAll('stories',sid,'chapters',cid,'comments');await delAll('stories',sid,'chapters',cid,'likes');
+  await deleteDoc(doc(db,'stories',sid,'chapters',cid));toast('Eliminado');route();
+};
+
+/* ---------- suscripción (lector) ---------- */
+const DAY=86400000;
+window.subscribeModal=async()=>{
+  if(isSub)return toast('Ya eres suscriptor');
+  if(isGuest()){
+    openModal(`<h2>Suscríbete y lee sin anuncios</h2>
+     <p style="color:var(--muted)">1. Entra con tu cuenta de Google.<br>2. Paga la suscripción con tarjeta de crédito o débito.<br>3. Pulsa «Ya pagué» y activamos tu cuenta.</p>
+     <button class="btn" style="width:100%" onclick="googleLogin()">Entrar con Google</button>
+     <p style="font-size:13px;color:var(--muted)">¿Ya eres suscriptor? Entra con la misma cuenta de Google y los anuncios desaparecen.</p>
+     <div class="row"><button class="btn ghost" onclick="closeModal()">Cerrar</button></div>`);
+    return;
+  }
+  if(!user.emailVerified||!user.email)return toast('Tu correo no está verificado');
+  const email=user.email.toLowerCase();
+  let pending=null;
+  try{const d=await getDoc(doc(db,'subRequests',email));if(d.exists())pending=d.data()}catch(e){}
+  openModal(`<h2>Leer sin anuncios</h2>
+   <p style="color:var(--muted);margin-top:0">Cuenta: <b>${esc(email)}</b></p>
+   ${pending?`<p style="background:var(--bg);padding:10px 12px;border-radius:10px">⏳ Ya recibimos tu aviso de pago. Lo revisaremos y activaremos tu suscripción pronto.</p>`:''}
+   <p>1. Paga la suscripción (tarjeta de crédito o débito):</p>
+   <a class="btn" style="display:block;text-align:center" href="${PAYPAL_URL}" target="_blank" rel="noopener">Pagar suscripción</a>
+   <p>2. Al terminar, escribe el ID de transacción (o el correo con el que pagaste) y avísanos:</p>
+   <input id="p_n" maxlength="200" placeholder="ID de transacción o correo con el que pagaste" value="${esc(pending?.note||'')}">
+   <div class="row"><button class="btn" onclick="sendPayNotice()">Ya pagué</button><button class="btn ghost" onclick="closeModal()">Cerrar</button></div>`);
+};
+window.sendPayNotice=async()=>{
+  const note=($('#p_n').value||'').trim();
+  if(!note)return toast('Escribe el ID de transacción o el correo con el que pagaste');
+  const email=user.email.toLowerCase();
+  try{await setDoc(doc(db,'subRequests',email),{email,note:note.slice(0,200),createdAt:serverTimestamp()});toast('Aviso enviado');closeModal()}catch(e){toast('Error: '+e.message)}
+};
+
+/* ---------- suscriptores (solo admin) ---------- */
+window.subsModal=async()=>{
+  if(!isAdmin)return;
+  const [sn,rq]=await Promise.all([getDocs(collection(db,'subscribers')),getDocs(collection(db,'subRequests'))]);
+  pendingN=rq.size;renderAuth();
+  const reqs=rq.docs.map((d,i)=>{const x=d.data();return `<div class="ch" style="cursor:default;flex-wrap:wrap"><div style="min-width:0;word-break:break-all">${esc(x.email||d.id)}<br><small>${esc(x.note||'')}</small></div>
+    <div class="row" style="margin:0"><select id="dur_${i}" style="width:auto;padding:6px"><option value="30">30 días</option><option value="90">90 días</option><option value="365">1 año</option></select>
+    <button class="btn sm" onclick="approveSub('${esc(d.id)}',${i})">Aprobar</button><button class="btn danger sm" onclick="rejectSub('${esc(d.id)}')">×</button></div></div>`}).join('');
+  const rows=sn.docs.map(d=>{const x=d.data();return `<div class="ch" style="cursor:default"><div style="min-width:0;word-break:break-all">${esc(x.email||d.id)}<br><small>${x.expires?'Vence: '+new Date(x.expires).toLocaleDateString('es'):'Sin vencimiento'}</small></div><button class="btn danger sm" onclick="delSub('${esc(d.id)}')">Quitar</button></div>`}).join('')||'<div class="empty" style="padding:20px 0">Aún no hay suscriptores.</div>';
+  openModal(`<h2>Suscriptores</h2>
+   ${reqs?`<h3 style="margin:14px 0 0">Avisos de pago pendientes</h3><p style="color:var(--muted);font-size:13px;margin:4px 0">Comprueba en PayPal que el pago llegó (ID o correo) antes de aprobar.</p>${reqs}`:''}
+   <h3 style="margin:18px 0 0">Activos</h3>${rows}
+   <label>Agregar a mano: correo de Google</label><input id="s_e" type="email" placeholder="persona@gmail.com">
+   <label>Vence (opcional)</label><input id="s_d" type="date">
+   <div class="row"><button class="btn" onclick="addSub()">Agregar</button><button class="btn ghost" onclick="closeModal()">Cerrar</button></div>`);
+};
+window.approveSub=async(id,i)=>{
+  const days=+$('#dur_'+i).value||30;
+  try{
+    const cur=await getDoc(doc(db,'subscribers',id));
+    if(cur.exists()&&!cur.data().expires){await deleteDoc(doc(db,'subRequests',id));toast('Ya tenía suscripción sin vencimiento');return subsModal()}
+    const base=Math.max(Date.now(),cur.exists()?cur.data().expires:0);
+    await setDoc(doc(db,'subscribers',id),{email:id,expires:base+days*DAY,createdAt:serverTimestamp()});
+    await deleteDoc(doc(db,'subRequests',id));
+    toast('Suscripción activada');subsModal();
+  }catch(x){toast('Error: '+x.message)}
+};
+window.rejectSub=async id=>{if(!confirm('¿Descartar este aviso?'))return;await deleteDoc(doc(db,'subRequests',id));subsModal()};
+window.addSub=async()=>{
+  const e=$('#s_e').value.trim().toLowerCase(),d=$('#s_d').value;
+  if(!e||!e.includes('@'))return toast('Escribe un correo válido');
+  try{await setDoc(doc(db,'subscribers',e),{email:e,expires:d?new Date(d+'T23:59:59').getTime():null,createdAt:serverTimestamp()});toast('Suscriptor agregado');subsModal()}catch(x){toast('Error: '+x.message)}
+};
+window.delSub=async id=>{if(!confirm('¿Quitar este suscriptor?'))return;await deleteDoc(doc(db,'subscribers',id));subsModal()};
+</script>
+</body>
+</html>
